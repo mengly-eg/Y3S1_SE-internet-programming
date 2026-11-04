@@ -7,6 +7,14 @@ import type { CampusEvent, Category } from "../types";
 export function useEventFilters(events: Ref<CampusEvent[]>) {
   const search = ref("");
   const category = ref<Category | "all">("all");
-  const visible = computed(() => events.value);
+  const visible = computed(() => {
+    const term = search.value.toLowerCase().trim();
+    return events.value.filter((e) => {
+      const matchesCategory = category.value === "all" || e.category === category.value;
+      const matchesSearch =
+        e.title.toLowerCase().includes(term) || e.location.toLowerCase().includes(term);
+      return matchesCategory && matchesSearch;
+    });
+  });
   return { search, category, visible };
 }
