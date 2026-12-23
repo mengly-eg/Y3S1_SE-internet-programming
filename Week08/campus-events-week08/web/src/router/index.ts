@@ -26,8 +26,9 @@ export function makeRouter(history: RouterHistory = createWebHistory()) {
   // role again on every request: a guard in the browser is not security.
   router.beforeEach(to => {
     const auth = useAuthStore();
-    // TODO D3: if the route needs a login and nobody is logged in, go to the login page
-    // and remember where the user wanted to go: { name: "login", query: { redirect: to.fullPath } }
+    if (to.meta.requiresAuth && !auth.isLoggedIn) {
+      return { name: "login", query: { redirect: to.fullPath } };
+    }
     if (to.meta.organiserOnly && !auth.isOrganiser) {
       return { name: "events", query: { denied: "1" } };
     }

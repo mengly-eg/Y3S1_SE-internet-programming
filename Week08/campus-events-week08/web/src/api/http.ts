@@ -38,7 +38,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
       ...init,
       headers: {
         "Content-Type": "application/json",
-        // TODO D1: once logged in (token is not null), send  Authorization: Bearer <token>
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init.headers,
       },
     });

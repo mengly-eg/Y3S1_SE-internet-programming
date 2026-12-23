@@ -22,10 +22,10 @@ export const useAuthStore = defineStore("auth", () => {
     else localStorage.removeItem(TOKEN_KEY);
   }
 
-  // TODO D2: call authApi.login, then setToken(res.accessToken) and keep res.user in user
   async function login(credentials: Credentials) {
-    void credentials;
-    throw new Error("TODO D2");
+    const res = await authApi.login(credentials);
+    setToken(res.accessToken);
+    user.value = res.user;
   }
 
   // Register, then log straight in with the same password
@@ -34,8 +34,10 @@ export const useAuthStore = defineStore("auth", () => {
     await login({ email: input.email, password: input.password });
   }
 
-  // TODO D2: forget the token (setToken(null)) and the user
-  function logout() {}
+  function logout() {
+    setToken(null);
+    user.value = null;
+  }
 
   // On page load: if a token was saved, ask the API who it belongs to.
   // If it has expired the API answers 401 and we log out.
