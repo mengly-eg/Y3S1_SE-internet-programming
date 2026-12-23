@@ -49,8 +49,9 @@ export class BookingsService {
   async remove(id: number, user: AuthUser): Promise<void> {
     const booking = await this.prisma.booking.findUnique({ where: { id } });
     if (!booking) throw new NotFoundException(`Booking ${id} not found`);
-    // TODO C4: logged in is not enough: it must be your own booking (403 otherwise)
-    void [ForbiddenException, user];
+    if (booking.userId !== user.id) {
+      throw new ForbiddenException('You can only cancel your own booking');
+    }
     // The array form of $transaction runs the queries in order, all or nothing
     await this.prisma.$transaction([
       this.prisma.booking.delete({ where: { id } }),

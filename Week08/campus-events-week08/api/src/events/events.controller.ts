@@ -17,8 +17,6 @@ import { UpdateEventDto } from './dto/update-event.dto.js';
 import { ListEventsQuery } from './dto/list-events.query.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../auth/roles.js';
-
-void [UseGuards, JwtAuthGuard, Roles, RolesGuard]; // you will need these
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { AuthUser } from '../auth/auth-user.js';
 
@@ -38,14 +36,16 @@ export class EventsController {
   }
 
   // Reading is public. Writing needs a token (401 without) and the ORGANISER role (403 without).
-  // TODO C2: protect POST, PATCH and DELETE with @UseGuards(JwtAuthGuard, RolesGuard)
-  // and @Roles(['ORGANISER']). Until then @CurrentUser() is undefined on these routes.
   @Post() // 201 Created by default
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(['ORGANISER'])
   create(@Body() dto: CreateEventDto, @CurrentUser() user: AuthUser) {
     return this.events.create(dto, user);
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(['ORGANISER'])
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateEventDto,
@@ -55,6 +55,8 @@ export class EventsController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(['ORGANISER'])
   @HttpCode(204) // success, nothing to send back
   async remove(
     @Param('id', ParseIntPipe) id: number,

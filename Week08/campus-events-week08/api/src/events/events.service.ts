@@ -61,9 +61,11 @@ export class EventsService {
   // This check says "but only their own": it needs the data, so it lives here.
   private async findOwned(id: number, user: AuthUser): Promise<Event> {
     const event = await this.findOne(id); // 404 first
-    // TODO C3: if the event's organiserId is not the user's id, throw
-    // ForbiddenException('Only the organiser of this event can change it')
-    void [ForbiddenException, user];
+    if (event.organiserId !== user.id) {
+      throw new ForbiddenException(
+        'Only the organiser of this event can change it',
+      );
+    }
     return event;
   }
 }

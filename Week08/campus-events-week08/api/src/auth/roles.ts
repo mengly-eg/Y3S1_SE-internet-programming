@@ -20,9 +20,12 @@ export class RolesGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const roles = this.reflector.get(Roles, context.getHandler());
     if (!roles) return true; // no @Roles on this route
-    // TODO C1: read request.user (set by JwtAuthGuard). If its role is not in roles,
-    // throw ForbiddenException('You are not allowed to do this'). Otherwise return true.
-    void [ForbiddenException, {} as AuthUser];
-    throw new Error('TODO C1');
+    const { user } = context
+      .switchToHttp()
+      .getRequest<{ user?: AuthUser }>();
+    if (!user || !roles.includes(user.role)) {
+      throw new ForbiddenException('You are not allowed to do this');
+    }
+    return true;
   }
 }
