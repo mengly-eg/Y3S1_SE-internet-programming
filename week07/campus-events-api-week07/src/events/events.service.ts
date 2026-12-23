@@ -31,18 +31,17 @@ export class EventsService {
     return event;
   }
 
-  // TODO B1: insert a new event and return it (booked and description have defaults in the schema)
   create(dto: CreateEventDto): Promise<Event> {
-    throw new Error('TODO B1');
+    return this.prisma.event.create({ data: dto });
   }
 
-  // TODO B2: 404 if the event does not exist, otherwise update only the fields in dto
   async update(id: number, dto: UpdateEventDto): Promise<Event> {
-    throw new Error('TODO B2');
+    await this.findOne(id);
+    return this.prisma.event.update({ where: { id }, data: dto });
   }
 
-  // TODO B3: 404 if the event does not exist, otherwise delete it
   async remove(id: number): Promise<void> {
-    throw new Error('TODO B3');
+    await this.findOne(id);
+    await this.prisma.event.delete({ where: { id } });
   }
 }

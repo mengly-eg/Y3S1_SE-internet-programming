@@ -40,5 +40,6 @@ model Booking {
   createdAt DateTime @default(now())
   eventId   Int
   event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
   @@index([eventId])
 }
