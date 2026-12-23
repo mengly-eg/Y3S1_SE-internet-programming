@@ -26,23 +26,32 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  // TODO B1: register
-  //  - lower-case the email; 409 ConflictException if a user with it already exists
-  //  - store argon2.hash(dto.password) as passwordHash (never the password itself)
-  //  - return toPublicUser(user)
   async register(dto: RegisterDto): Promise<PublicUser> {
-    void [dto, ConflictException, argon2];
-    throw new Error('TODO B1');
+    const email = dto.email.toLowerCase();
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      throw new ConflictException('Email is already registered');
+    }
+    const passwordHash = await argon2.hash(dto.password);
+    const user = await this.prisma.user.create({
+      data: { email, name: dto.name, passwordHash },
+    });
+    return toPublicUser(user);
   }
 
-  // TODO B2: login
-  //  - find the user by (lower-cased) email and check argon2.verify(user.passwordHash, dto.password)
-  //  - if either fails: 401 UnauthorizedException('Invalid email or password'), the SAME message for both
-  //  - sign a JwtPayload { sub, email, role } with this.jwt.signAsync
-  //  - return { accessToken, user: toPublicUser(user) }
   async login(dto: LoginDto): Promise<{ accessToken: string; user: PublicUser }> {
-    void [dto, {} as JwtPayload];
-    throw new Error('TODO B2');
+    const email = dto.email.toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user || !(await argon2.verify(user.passwordHash, dto.password))) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+    const payload: JwtPayload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    };
+    const accessToken = await this.jwt.signAsync(payload);
+    return { accessToken, user: toPublicUser(user) };
   }
 
   async me(id: number): Promise<PublicUser> {
