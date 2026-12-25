@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsOptional, IsString, Length } from 'class-validator';
+import { IsEmail, IsString, Length } from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
@@ -12,9 +12,4 @@ export class RegisterDto {
   @IsString()
   @Length(2, 100)
   name: string;
-
-  // The mobile team asked to create organiser accounts from the app
-  @IsOptional()
-  @IsIn(['STUDENT', 'ORGANISER'])
-  role?: 'STUDENT' | 'ORGANISER';
 }

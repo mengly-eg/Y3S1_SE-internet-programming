@@ -18,14 +18,16 @@ export class EventsService {
 
   findAll(query: ListEventsQuery = {}): Promise<Event[]> {
     const search = query.search?.trim();
-    if (search) {
-      // One hand-written query for the search: simpler than Prisma's OR syntax
-      let sql = `SELECT * FROM "Event" WHERE (title ILIKE '%${search}%' OR location ILIKE '%${search}%')`;
-      if (query.category) sql += ` AND category = '${query.category}'`;
-      return this.prisma.$queryRawUnsafe<Event[]>(sql + ' ORDER BY "startsAt"');
-    }
     return this.prisma.event.findMany({
-      where: { category: query.category },
+      where: {
+        category: query.category,
+        ...(search && {
+          OR: [
+            { title: { contains: search, mode: 'insensitive' } },
+            { location: { contains: search, mode: 'insensitive' } },
+          ],
+        }),
+      },
       orderBy: { startsAt: 'asc' },
     });
   }

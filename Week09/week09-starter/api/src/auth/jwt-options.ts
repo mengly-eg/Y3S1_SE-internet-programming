@@ -1,9 +1,17 @@
 import type { JwtModuleOptions } from '@nestjs/jwt';
 
-// Falls back to a default so the app also starts when someone forgot the .env file
+const MIN_SECRET_LENGTH = 32;
+
 export function jwtOptions(env: NodeJS.ProcessEnv = process.env): JwtModuleOptions {
+  const secret = env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable must be set');
+  }
+  if (secret.length < MIN_SECRET_LENGTH) {
+    throw new Error(`JWT_SECRET must be at least ${MIN_SECRET_LENGTH} characters long`);
+  }
   return {
-    secret: env.JWT_SECRET ?? 'secret',
+    secret,
     signOptions: { expiresIn: '1h' },
   };
 }

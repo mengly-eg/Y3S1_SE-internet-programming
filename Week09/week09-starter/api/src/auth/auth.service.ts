@@ -35,7 +35,6 @@ export class AuthService {
       data: {
         email,
         name: dto.name,
-        role: dto.role,
         passwordHash: await argon2.hash(dto.password),
       },
     });
@@ -64,9 +63,9 @@ export class AuthService {
     };
   }
 
-  async me(id: number): Promise<User> {
+  async me(id: number): Promise<PublicUser> {
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user) throw new UnauthorizedException(); // the account was deleted after login
-    return user;
+    return toPublicUser(user);
   }
 }

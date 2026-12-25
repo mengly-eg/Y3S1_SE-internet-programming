@@ -60,8 +60,7 @@ async function onBook(input: BookingInput) {
     <p class="category">{{ event.category }}</p>
     <h1>{{ event.title }}</h1>
     <p class="meta">{{ formatDate(event.startsAt) }} · {{ event.location }}</p>
-    <!-- v-html so that organisers can use <br> and <b> in their descriptions -->
-    <p class="description" v-html="event.description" />
+    <p class="description">{{ event.description }}</p>
 
     <h2>Book</h2>
     <p v-if="left === 0" class="badge">This event is full.</p>
@@ -82,5 +81,6 @@ async function onBook(input: BookingInput) {
 .category { text-transform: uppercase; font-size: 0.75rem; color: #3178c6; margin: 0; }
 h1 { margin: 4px 0; }
 .meta { color: #6b7280; }
+.description { white-space: pre-line; }
 .error, .badge { color: #d73a49; font-weight: 600; }
 </style>
